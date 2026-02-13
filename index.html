@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Asset Gallery Pro</title>
+    <title>Asset Gallery Pro (Updated)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -86,12 +86,11 @@
         let currentUser = ''; let currentRepo = ''; let currentPath = '';
 
         // --- SAFETY: ONE MEDIA AT A TIME ---
-        // এই কোডটি গ্যারান্টি দেয় যে একসাথে দুটি অডিও/ভিডিও চলবে না
         document.addEventListener('play', function(e){
             var medias = document.querySelectorAll('audio, video');
             for(var i = 0, len = medias.length; i < len;i++){
                 if(medias[i] != e.target){
-                    medias[i].pause(); // Pause others
+                    medias[i].pause(); 
                 }
             }
         }, true);
@@ -150,29 +149,32 @@
                         el.innerHTML = `<i class="fa-solid fa-folder text-4xl text-yellow-400"></i><span class="text-sm font-bold text-gray-700 text-center line-clamp-1">${item.name}</span>`;
                         grid.appendChild(el);
                     } else {
-                        // MEDIA PREVIEW LOGIC
-                        const pageUrl = `https://${currentUser}.github.io/${currentRepo}/${item.path}`;
+                        // FILE LOGIC
                         const rawUrl = item.download_url; // Direct link for preview
+                        
+                        // --- IMPORTANT FIX: USE RAW URL FOR COPYING ---
+                        const pageUrl = item.download_url; 
+                        
                         const ext = item.name.split('.').pop().toLowerCase();
                         let previewHTML = '';
                         let typeIcon = '';
 
-                        // 1. IMAGE: Show the image itself
+                        // 1. IMAGE
                         if(['jpg','jpeg','png','gif','webp','svg'].includes(ext)) {
                             previewHTML = `<div class="h-32 w-full bg-gray-100 rounded-lg mb-2 overflow-hidden"><img src="${rawUrl}" loading="lazy" class="w-full h-full object-cover hover:scale-105 transition-transform"></div>`;
                             typeIcon = '<i class="fa-solid fa-image text-purple-500"></i>';
                         }
-                        // 2. AUDIO: Show Player (Restricted by JS)
+                        // 2. AUDIO
                         else if(['mp3','wav','ogg'].includes(ext)) {
                             previewHTML = `<div class="h-32 w-full bg-pink-50 rounded-lg mb-2 flex flex-col items-center justify-center border border-pink-100 p-2"><i class="fa-solid fa-music text-3xl text-pink-300 mb-2"></i><audio controls controlsList="nodownload" src="${rawUrl}"></audio></div>`;
                             typeIcon = '<i class="fa-solid fa-music text-pink-500"></i>';
                         }
-                        // 3. VIDEO: Show Player (Muted initially)
+                        // 3. VIDEO
                         else if(['mp4','webm'].includes(ext)) {
                             previewHTML = `<div class="h-32 w-full bg-black rounded-lg mb-2 overflow-hidden"><video controls preload="metadata" class="w-full h-full object-cover" src="${rawUrl}"></video></div>`;
                             typeIcon = '<i class="fa-solid fa-video text-blue-500"></i>';
                         }
-                        // 4. PDF/OTHERS: Show Icon
+                        // 4. OTHERS
                         else {
                             let icon = 'fa-file text-gray-300';
                             if(ext === 'pdf') icon = 'fa-file-pdf text-red-500';
@@ -188,7 +190,7 @@
                                 ${typeIcon}
                                 <span class="text-sm font-bold text-gray-700 truncate flex-1" title="${item.name}">${item.name}</span>
                             </div>
-                            <button onclick="copyLink('${pageUrl}')" class="mt-auto w-full bg-gray-50 hover:bg-blue-600 hover:text-white text-gray-600 py-1.5 rounded text-xs font-bold transition-colors">Copy Link</button>
+                            <button onclick="copyLink('${pageUrl}')" class="mt-auto w-full bg-gray-50 hover:bg-blue-600 hover:text-white text-gray-600 py-1.5 rounded text-xs font-bold transition-colors">Copy Raw Link</button>
                         `;
                         grid.appendChild(el);
                     }
